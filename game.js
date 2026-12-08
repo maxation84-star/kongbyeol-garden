@@ -12,13 +12,24 @@
   const MAX_SAVED_COUNT = 1_000_000;
   const STARTER_COMPANION = "sprout";
   const COMPANIONS = {
-    sprout: { name: "정원 새싹", style: "수채화", art: "assets/kongbyeol.webp" },
-    gecko: { name: "픽셀 도마뱀", style: "픽셀 아트", art: "assets/pixel-gecko.webp" },
-    rabbit: { name: "종이접기 토끼", style: "종이 공예", art: "assets/origami-rabbit.webp" },
-    cloud: { name: "먹그림 구름령", style: "수묵화", art: "assets/ink-cloud.webp" },
+    sprout: { name: "정원 새싹", style: "수채화", art: "assets/kongbyeol.webp", rarity: "common", weight: 20 },
+    gecko: { name: "픽셀 도마뱀", style: "픽셀 아트", art: "assets/pixel-gecko.webp", rarity: "common", weight: 17 },
+    rabbit: { name: "종이접기 토끼", style: "종이 공예", art: "assets/origami-rabbit.webp", rarity: "common", weight: 17 },
+    cloud: { name: "먹그림 구름령", style: "수묵화", art: "assets/ink-cloud.webp", rarity: "rare", weight: 14 },
+    fox: { name: "사막여우", style: "채색 인형", art: "assets/desert-fox.webp", rarity: "rare", weight: 12 },
+    frog: { name: "빗모자 개구리", style: "점토 공예", art: "assets/rain-frog.webp", rarity: "rare", weight: 10 },
+    owl: { name: "태엽 부엉이", style: "목공 · 금속", art: "assets/clockwork-owl.webp", rarity: "epic", weight: 7 },
+    dragon: { name: "밤빛 아기 용", style: "채색 조형", art: "assets/night-dragon.webp", rarity: "legendary", weight: 3 },
   };
   const COMPANION_IDS = Object.keys(COMPANIONS);
   const FIRST_DRAW = COMPANION_IDS.filter((id) => id !== STARTER_COMPANION);
+  const RARITIES = {
+    common: { label: "일반", revealMs: 630 },
+    rare: { label: "희귀", revealMs: 780 },
+    epic: { label: "특급", revealMs: 960 },
+    legendary: { label: "전설", revealMs: 1150 },
+  };
+  const PERCENT = new Intl.NumberFormat("ko-KR", { style: "percent", maximumFractionDigits: 2 });
   const METERS = [
     { key: "fullness", label: "포만감", color: "#dd7293", rate: 0.0032, low: "배가 고파요. 먹이를 줄래요?" },
     { key: "mood", label: "기분", color: "#bd902b", rate: 0.0024, low: "같이 놀고 싶어요!" },
@@ -127,6 +138,11 @@
     drawButton: byId("draw-button"),
     drawDialog: byId("draw-dialog"),
     drawTitle: byId("draw-title"),
+    drawRarity: byId("draw-rarity"),
+    drawOpening: byId("draw-opening"),
+    drawResult: byId("draw-result"),
+    skipDraw: byId("skip-draw"),
+    drawOdds: byId("draw-odds"),
     drawStyle: byId("draw-style"),
     drawNote: byId("draw-note"),
     keepDraw: byId("keep-draw"),
@@ -166,6 +182,7 @@
     button.type = "button";
     button.className = "companion-card";
     button.dataset.companion = id;
+    button.dataset.rarity = companion.rarity;
     const portrait = document.createElement("span");
     portrait.className = "companion-portrait";
     const image = document.createElement("img");
@@ -247,6 +264,9 @@
   let reactionTimer;
   let previousJournal = null;
   let tone;
+  let oddsPool;
+  let drawRevealTimer;
+  let drawResult;
 
   function setText(element, value) {
     if (element.textContent !== value) element.textContent = value;
@@ -267,7 +287,46 @@
     return "오늘도 만나서 반가워!";
   }
 
+  function currentDrawPool() {
+    return pet.unlocked.length === 1 ? FIRST_DRAW : COMPANION_IDS;
+  }
+
+  function totalWeight(pool) {
+    return pool.reduce((sum, id) => sum + COMPANIONS[id].weight, 0);
+  }
+
+  function chooseCompanion(pool) {
+    let remaining = Math.random() * totalWeight(pool);
+    for (const id of pool) {
+      remaining -= COMPANIONS[id].weight;
+      if (remaining < 0) return id;
+    }
+    return pool[pool.length - 1];
+  }
+
+  function renderOdds() {
+    const pool = currentDrawPool();
+    if (oddsPool === pool) return;
+    oddsPool = pool;
+    const total = totalWeight(pool);
+    const rows = COMPANION_IDS.map((id) => {
+      const companion = COMPANIONS[id];
+      const row = document.createElement("tr");
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = companion.name;
+      const rarity = document.createElement("td");
+      rarity.textContent = RARITIES[companion.rarity].label;
+      const chance = document.createElement("td");
+      chance.textContent = pool.includes(id) ? PERCENT.format(companion.weight / total) : "0%";
+      row.append(name, rarity, chance);
+      return row;
+    });
+    dom.drawOdds.replaceChildren(...rows);
+  }
+
   function renderCollection() {
+    renderOdds();
     const companion = COMPANIONS[pet.companion];
     const training = pet.training[pet.companion];
     if (dom.mascot.getAttribute("src") !== companion.art) {
@@ -300,6 +359,7 @@
   }
 
   function render() {
+    if (dom.drawDialog.open && !dom.drawOpening.hidden) return;
     setText(dom.name, pet.name);
     renderCollection();
     const level = Math.floor(pet.xp / LEVEL_COST) + 1;
@@ -361,7 +421,10 @@
         wash: [587.33, 739.99, 880],
         sleep: [523.25, 392, 329.63],
         wake: [392, 523.25, 659.25],
+        drawOpening: [293.66, 392, 493.88],
         draw: [392, 523.25, 698.46, 1046.5],
+        drawRare: [523.25, 659.25, 783.99, 1046.5],
+        drawLegendary: [392, 523.25, 659.25, 783.99, 1046.5, 1318.51],
         breakthrough: [523.25, 659.25, 783.99, 1046.5],
       };
       const start = tone.currentTime + 0.02;
@@ -458,10 +521,35 @@
     respond("지금 함께 지내는 친구는 " + COMPANIONS[id].name + "!", "✧");
   }
 
+  function revealCompanion() {
+    if (!drawResult || !dom.drawDialog.open || dom.drawOpening.hidden) return;
+    clearTimeout(drawRevealTimer);
+
+    const { id, duplicate } = drawResult;
+    const companion = COMPANIONS[id];
+    dom.drawTitle.textContent = companion.name;
+    dom.drawStyle.textContent = companion.style;
+    dom.drawRarity.textContent = RARITIES[companion.rarity].label;
+    dom.drawNote.textContent = duplicate
+      ? "중복 등장 · " + companion.name + " 조각 +1"
+      : "도감에 새 친구가 추가됐어요.";
+    dom.keepDraw.textContent = duplicate ? "닫기" : "도감에만 담기";
+    dom.equipDraw.hidden = id === pet.companion;
+    dom.drawPortrait.dataset.companion = id;
+    dom.drawArt.src = companion.art;
+    dom.drawArt.alt = companion.name;
+    dom.drawOpening.hidden = true;
+    dom.drawResult.hidden = false;
+    dom.keepDraw.focus({ preventScroll: true });
+    render();
+    const sound = companion.rarity === "legendary" ? "drawLegendary"
+      : companion.rarity === "common" ? "draw" : "drawRare";
+    playTone(sound);
+  }
+
   dom.drawButton.addEventListener("click", () => {
     if (pet.tickets <= 0 || dom.drawDialog.open) return;
-    const pool = pet.unlocked.length === 1 ? FIRST_DRAW : COMPANION_IDS;
-    const id = pool[Math.floor(Math.random() * pool.length)];
+    const id = chooseCompanion(currentDrawPool());
     const companion = COMPANIONS[id];
     const now = Date.now();
     advance(now);
@@ -476,30 +564,37 @@
     }
     writeSave();
 
-    dom.drawTitle.textContent = companion.name;
-    dom.drawStyle.textContent = companion.style;
-    dom.drawNote.textContent = duplicate
-      ? "중복 등장 · " + companion.name + " 조각 +1"
-      : "도감에 새 친구가 추가됐어요.";
-    dom.keepDraw.textContent = duplicate ? "닫기" : "도감에만 담기";
-    dom.equipDraw.hidden = id === pet.companion;
-    dom.drawPortrait.dataset.companion = id;
-    dom.drawArt.src = companion.art;
-    dom.drawArt.alt = companion.name;
-    dom.equipDraw.dataset.companion = id;
+    drawResult = { id, duplicate };
+    dom.drawDialog.dataset.rarity = companion.rarity;
+    dom.drawTitle.textContent = "별씨앗을 여는 중";
+    dom.drawStyle.textContent = "";
+    dom.drawNote.textContent = "";
+    dom.drawResult.hidden = true;
+    dom.drawOpening.hidden = false;
     dom.drawDialog.showModal();
-    render();
-    playTone("draw");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      revealCompanion();
+    } else {
+      playTone("drawOpening");
+      drawRevealTimer = setTimeout(revealCompanion, RARITIES[companion.rarity].revealMs);
+    }
   });
 
+  dom.skipDraw.addEventListener("click", revealCompanion);
   dom.equipDraw.addEventListener("click", () => {
+    const id = drawResult?.id;
     dom.drawDialog.close();
-    equipCompanion(dom.equipDraw.dataset.companion);
+    equipCompanion(id);
   });
   dom.keepDraw.addEventListener("click", () => dom.drawDialog.close());
   dom.drawDialog.addEventListener("close", () => {
-    if (!dom.drawButton.disabled) dom.drawButton.focus();
-    else companionCards.get(dom.equipDraw.dataset.companion)?.button.focus();
+    if (dom.drawDialog.open) return;
+    clearTimeout(drawRevealTimer);
+    render();
+    if (!dom.drawButton.disabled) dom.drawButton.focus({ preventScroll: true });
+    else companionCards.get(drawResult?.id)?.button.focus({ preventScroll: true });
+    drawResult = null;
   });
   dom.breakthrough.addEventListener("click", () => {
     const training = pet.training[pet.companion];

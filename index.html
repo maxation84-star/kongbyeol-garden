@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f7f5f0">
   <title>콩별 정원</title>
   <link rel="icon" href="assets/kongbyeol.webp" type="image/webp">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script defer src="game.js?v=3"></script>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script defer src="game.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#care">돌봄으로 이동</a>
@@ -76,7 +76,7 @@
             <div class="collection-intro">
               <div class="section-heading">
                 <h2 id="collection-title">친구 도감</h2>
-                <span id="collection-count" class="collection-count" aria-label="모은 친구 수">1 / 4</span>
+                <span id="collection-count" class="collection-count" aria-label="모은 친구 수">1 / 8</span>
               </div>
               <p id="draw-progress">먹이·놀이·목욕 3회마다 뽑기권 1장</p>
             </div>
@@ -85,6 +85,13 @@
               <button type="button" class="primary-button draw-button" id="draw-button" aria-haspopup="dialog">친구 뽑기</button>
             </div>
           </div>
+          <details id="odds-details" class="odds">
+            <summary>캐릭터별 뽑기 확률</summary>
+            <table>
+              <thead><tr><th scope="col">캐릭터</th><th scope="col">희귀도</th><th scope="col">확률</th></tr></thead>
+              <tbody id="draw-odds"></tbody>
+            </table>
+          </details>
           <ul id="companion-list" class="companion-list"></ul>
           <div class="training">
             <div>
@@ -137,15 +144,27 @@
   </dialog>
 
   <dialog id="draw-dialog" class="draw-dialog" aria-labelledby="draw-title" aria-describedby="draw-style draw-note">
-    <h2 id="draw-title"></h2>
-    <p id="draw-style"></p>
-    <div class="draw-portrait" id="draw-portrait">
-      <img id="draw-art" width="480" height="480" alt="">
+    <h2 id="draw-title" aria-live="polite"></h2>
+    <div id="draw-opening" class="draw-opening" hidden>
+      <div class="opening-stage" aria-hidden="true">
+        <div class="opening-halo"></div>
+        <div class="opening-seed"><span>✦</span></div>
+      </div>
+      <button type="button" class="quiet-button" id="skip-draw">바로 보기</button>
     </div>
-    <p class="draw-note" id="draw-note"></p>
-    <div class="dialog-actions">
-      <button type="button" class="quiet-button" id="keep-draw">도감에만 담기</button>
-      <button type="button" class="primary-button" id="equip-draw">이 친구로 키우기</button>
+    <div id="draw-result" hidden>
+      <div class="draw-meta">
+        <span class="rarity-pill" id="draw-rarity"></span>
+        <p id="draw-style"></p>
+      </div>
+      <div class="draw-portrait" id="draw-portrait">
+        <img id="draw-art" width="480" height="480" alt="">
+      </div>
+      <p class="draw-note" id="draw-note"></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" id="keep-draw">도감에만 담기</button>
+        <button type="button" class="primary-button" id="equip-draw">이 친구로 키우기</button>
+      </div>
     </div>
   </dialog>
 </body>

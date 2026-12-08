@@ -304,3 +304,87 @@ dialog input { width: 100%; border: 1px solid #d8cce6; border-radius: 9px; paddi
 .garden:not([data-rank="0"])[data-rank] .mascot-shadow {
   background: #b379d58c; box-shadow: 0 0 28px #ffeac6;
 }
+[data-companion="fox"] { --portrait: #f4d4ac; }
+[data-companion="frog"] { --portrait: #deebcd; }
+[data-companion="owl"] { --portrait: #e7d6c5; }
+[data-companion="dragon"] { --portrait: #d9def7; }
+
+.odds {
+  margin: 0 0 12px; padding: 8px 11px; border: 1px solid #e5dcef;
+  border-radius: 10px; color: #4a3965; font-size: .875rem;
+}
+.odds summary { cursor: pointer; font-weight: 720; }
+.odds summary:focus-visible { outline: 3px solid #7658c5; outline-offset: 3px; }
+.odds table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+.odds :is(td, th) { border-top: 1px solid #eae1f3; padding: 5px 4px; text-align: left; }
+.odds thead th { color: #65547e; font-weight: 650; }
+.odds tbody th { font-weight: 650; }
+.odds :is(td, th):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+[data-rarity="common"] { --prize-light: #d4c1fa; --prize-ink: #493278; --prize-paper: #ede4fb; }
+[data-rarity="rare"] { --prize-light: #79efe1; --prize-ink: #075851; --prize-paper: #d8f4ed; }
+[data-rarity="epic"] { --prize-light: #d394ff; --prize-ink: #65318c; --prize-paper: #f0e1fa; }
+[data-rarity="legendary"] { --prize-light: #ffd877; --prize-ink: #6f430c; --prize-paper: #fceac3; }
+.companion-card[data-rarity]:not(:disabled)[aria-pressed="false"] .companion-portrait {
+  box-shadow: inset 0 -3px var(--prize-light);
+}
+.draw-dialog { width: min(414px, calc(100% - 28px)); }
+.draw-dialog [hidden] { display: none; }
+.draw-meta { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
+.draw-dialog .draw-meta #draw-style { margin: 0; }
+.rarity-pill {
+  padding: 3px 8px; border-radius: 999px; background: var(--prize-paper);
+  color: var(--prize-ink); font-size: .8125rem; font-weight: 800;
+}
+.draw-dialog .draw-portrait { border: 1px solid var(--prize-light); }
+.draw-dialog[data-rarity="legendary"] .draw-portrait {
+  background: radial-gradient(ellipse at 50% 42%, #fff4ce, #e3c0dd 82%);
+  box-shadow: inset 0 0 18px #ffd17480;
+}
+.draw-opening { display: grid; gap: 12px; justify-items: end; margin-top: 8px; }
+.opening-stage {
+  position: relative; display: grid; place-items: center; isolation: isolate;
+  width: 100%; height: min(235px, 38vh); overflow: hidden; border-radius: 16px;
+  background: radial-gradient(circle, #47346e 5%, #241737 57%, #171125 100%);
+}
+.opening-halo {
+  position: absolute; inset: -38%; z-index: -1;
+  background:
+    radial-gradient(circle at 50% 50%, var(--prize-light), transparent 35%),
+    repeating-conic-gradient(from 0deg, transparent 0deg 17deg, var(--prize-light) 18deg, transparent 20deg 35deg);
+  mask-image: radial-gradient(circle, #000 15%, transparent 62%);
+  animation: seed-halo .68s ease-out both;
+}
+.opening-seed {
+  display: grid; place-items: center; width: 81px; height: 101px;
+  border-radius: 61% 61% 54% 54% / 69% 69% 40% 40%;
+  background: linear-gradient(144deg, #fff9, transparent 46%), var(--prize-light);
+  border: 2px solid #fffad8; box-shadow: 0 5px 35px var(--prize-light);
+  color: var(--prize-ink); font-size: 2rem;
+  animation: seed-arrive .66s cubic-bezier(.18, .8, .23, 1) both;
+}
+.draw-dialog[data-rarity="epic"] .opening-halo { animation-duration: .9s; }
+.draw-dialog[data-rarity="legendary"] .opening-halo { animation-duration: 1.12s; }
+.draw-dialog[data-rarity="legendary"] .opening-stage::after {
+  content: ""; width: 3px; height: 3px; border-radius: 50%;
+  position: absolute; top: 50%; left: 50%; background: #fff6ba;
+  box-shadow: 106px -54px #fff6ba, -104px 43px #fff6ba, -92px -57px #fff6ba,
+    84px 62px #fff6ba, 67px -80px #fff6ba, -47px 78px #fff6ba;
+  animation: seed-halo 1.12s ease-out both;
+}
+@keyframes seed-halo {
+  from { transform: rotate(-30deg) scale(.55); opacity: .16; }
+  to { transform: rotate(12deg) scale(1.12); opacity: .78; }
+}
+@keyframes seed-arrive {
+  0% { transform: translateY(24px) scale(.65) rotate(-13deg); opacity: .4; }
+  45% { transform: translateY(-9px) scale(1.05) rotate(7deg); }
+  72% { transform: translateY(2px) rotate(-4deg); }
+  100% { transform: translateY(0) rotate(0); opacity: 1; }
+}
+@media (max-width: 365px) {
+  .companion-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-halo, .opening-seed, .draw-dialog[data-rarity] .opening-stage::after { animation: none; }
+}

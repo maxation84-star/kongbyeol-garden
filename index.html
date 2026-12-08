@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>콩별 정원</title>
+  <link rel="icon" href="assets/kongbyeol.webp" type="image/webp">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script defer src="game.js?v=3"></script>
+</head>
+<body>
+  <a class="skip-link" href="#care">돌봄으로 이동</a>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">✦</span>
+        <span>콩별 정원</span>
+      </div>
+      <button class="quiet-button sound-button" id="sound" aria-pressed="false">
+        <span aria-hidden="true">♪</span> <span id="sound-label">소리 끔</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="play" aria-labelledby="pet-name">
+        <div class="pet-heading">
+          <div>
+            <span class="pet-kicker"><span aria-hidden="true"></span> <span id="companion-species">정원 새싹</span></span>
+            <h1 id="pet-name">콩별이</h1>
+          </div>
+          <button class="quiet-button rename-button" id="rename">이름 바꾸기</button>
+        </div>
+        <figure class="garden" id="garden">
+          <div class="scene-header">
+            <span class="scene-chip" id="scene-status"><span aria-hidden="true">☀</span> <span id="scene-label">깨어 있어요</span></span>
+          </div>
+          <figcaption class="pet-speech" id="speech" role="status">오늘도 만나서 반가워!</figcaption>
+          <div class="mascot">
+            <div class="mascot-shadow" aria-hidden="true"></div>
+            <img src="assets/kongbyeol.webp" alt="보라색 솜털과 초록색 새싹이 달린 펫" id="mascot-art" width="480" height="480">
+          </div>
+          <span class="scene-effect" id="effect" aria-hidden="true"></span>
+        </figure>
+
+        <section class="care" id="care" aria-labelledby="care-title">
+          <div class="section-heading">
+            <h2 id="care-title">돌봐주기</h2>
+            <span class="key-hint">키보드 1–4</span>
+          </div>
+          <div class="actions" id="actions">
+            <button class="care-button feed" data-action="feed">
+              <span class="care-icon" aria-hidden="true">🍓</span>
+              <span><strong>먹이 주기</strong><small>포만감</small></span>
+              <kbd aria-hidden="true">1</kbd>
+            </button>
+            <button class="care-button play-action" data-action="play">
+              <span class="care-icon" aria-hidden="true">✦</span>
+              <span><strong>놀아주기</strong><small>기분</small></span>
+              <kbd aria-hidden="true">2</kbd>
+            </button>
+            <button class="care-button wash" data-action="wash">
+              <span class="care-icon" aria-hidden="true">🫧</span>
+              <span><strong>씻기기</strong><small>청결</small></span>
+              <kbd aria-hidden="true">3</kbd>
+            </button>
+            <button class="care-button sleep" data-action="sleep">
+              <span class="care-icon" aria-hidden="true" id="sleep-icon">☾</span>
+              <span><strong id="sleep-label">재우기</strong><small>기운</small></span>
+              <kbd aria-hidden="true">4</kbd>
+            </button>
+          </div>
+        </section>
+        <section class="collection" aria-labelledby="collection-title">
+          <div class="collection-header">
+            <div class="collection-intro">
+              <div class="section-heading">
+                <h2 id="collection-title">친구 도감</h2>
+                <span id="collection-count" class="collection-count" aria-label="모은 친구 수">1 / 4</span>
+              </div>
+              <p id="draw-progress">먹이·놀이·목욕 3회마다 뽑기권 1장</p>
+            </div>
+            <div class="draw-controls">
+              <span id="ticket-count" class="ticket-count">뽑기권 1장</span>
+              <button type="button" class="primary-button draw-button" id="draw-button" aria-haspopup="dialog">친구 뽑기</button>
+            </div>
+          </div>
+          <ul id="companion-list" class="companion-list"></ul>
+          <div class="training">
+            <div>
+              <strong id="rank-title">돌파 전</strong>
+              <p id="fragment-count">조각 0 / 2</p>
+            </div>
+            <button type="button" class="quiet-button breakthrough-button" id="breakthrough" aria-describedby="fragment-count">돌파하기</button>
+          </div>
+        </section>
+      </section>
+
+      <aside class="sidebar" aria-label="콩별이 상태와 기록">
+        <section class="panel stats" aria-labelledby="stats-title">
+          <div class="section-heading">
+            <h2 id="stats-title">펫 상태</h2>
+            <span class="level-chip" id="level">Lv. 1</span>
+          </div>
+          <div class="stat-list" id="stats"></div>
+          <section class="growth" aria-labelledby="growth-title">
+            <div class="section-heading">
+              <h3 id="growth-title">성장</h3><strong id="stage">새싹</strong>
+            </div>
+            <progress class="meter growth-meter" id="experience" max="25" value="0" aria-label="다음 레벨까지의 경험치"></progress>
+            <small id="xp-text">0 / 25 XP</small>
+          </section>
+        </section>
+
+        <section class="panel journal" aria-labelledby="journal-title">
+          <div class="section-heading">
+            <h2 id="journal-title">돌봄 일지</h2>
+            <span class="journal-count" id="care-count">돌봄 0회</span>
+          </div>
+          <ul id="journal"></ul>
+        </section>
+        <p class="storage-note" id="storage-note"><span aria-hidden="true">●</span> 이 브라우저에 자동 저장</p>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form id="name-form">
+      <h2 id="name-title">친구 이름 정하기</h2>
+      <label for="name-input">이름</label>
+      <input id="name-input" type="text" maxlength="12" required autocomplete="off" spellcheck="false">
+      <div class="dialog-actions">
+        <button type="button" class="quiet-button" id="cancel-rename">취소</button>
+        <button type="submit" class="primary-button">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="draw-dialog" class="draw-dialog" aria-labelledby="draw-title" aria-describedby="draw-style draw-note">
+    <h2 id="draw-title"></h2>
+    <p id="draw-style"></p>
+    <div class="draw-portrait" id="draw-portrait">
+      <img id="draw-art" width="480" height="480" alt="">
+    </div>
+    <p class="draw-note" id="draw-note"></p>
+    <div class="dialog-actions">
+      <button type="button" class="quiet-button" id="keep-draw">도감에만 담기</button>
+      <button type="button" class="primary-button" id="equip-draw">이 친구로 키우기</button>
+    </div>
+  </dialog>
+</body>
+</html>
+
+
